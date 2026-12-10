@@ -7,6 +7,7 @@
   const success=document.getElementById('intakeSuccess');
   const reference=document.getElementById('intakeReference');
   const startedAt=Date.now();
+  let submissionId=null;
   const params=new URLSearchParams(location.search);
   const rawSource=(params.get('source')||'shop-qr').toLowerCase();
   const source=/^[a-z0-9_-]{1,40}$/.test(rawSource)?rawSource:'other';
@@ -69,6 +70,7 @@
 
   form.addEventListener('submit',async(event)=>{
     event.preventDefault();
+    if(submitBtn.disabled)return;
     clearError();
     if(!form.reportValidity())return;
     if(value(new FormData(form),'companyWebsite'))return;
@@ -111,6 +113,11 @@
       contactConsent:fd.get('contactConsent')==='on'
     };
 
+    if(!submissionId){
+      if(!globalThis.crypto?.randomUUID){showError('Secure submission is unavailable. Please speak with a TTT team member.');return;}
+      submissionId=crypto.randomUUID();
+    }
+    payload.requestId=submissionId;
     submitBtn.disabled=true;
     submitBtn.textContent='Sending to TTT…';
     try{
@@ -123,12 +130,13 @@
       if(!response.ok||!result?.ok)throw new Error(result?.error||'Submission failed');
       const data=result.data;
       reference.textContent=data?.intake_code||'Received';
+      submissionId=null;
       form.hidden=true;
       success.hidden=false;
       success.scrollIntoView({behavior:'smooth',block:'start'});
     }catch(error){
       console.warn('TTT customer intake submission failed',error?.message||error);
-      showError('We could not send your information. Please try again, or speak with a TTT team member.');
+      showError('We could not confirm your submission. Retry with the same details, or speak with a TTT team member if you need to change them.');
       submitBtn.disabled=false;
       submitBtn.textContent='Submit to TTT';
     }

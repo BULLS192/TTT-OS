@@ -70,4 +70,10 @@ assert(deleteGuardMigration.includes("status = 'archived'"), 'Permanent delete m
 assert(deleteGuardMigration.includes('converted_job_id is null'), 'Converted intakes must be protected from delete.');
 assert(![app,manager,publicApp,publicHtml,indexHtml,appCore,coreRelational,vehicleOptions,migration,anonOnly,plateStateMigration,housekeepingMigration,deleteGuardMigration].some(s=>/service[_-]?role|sb_secret_/i.test(s)), 'No server secret may be exposed in customer intake files.');
 
+const retryMigration=fs.readFileSync('supabase/migrations/20261210033000_customer_intake_retry_idempotency.sql','utf8');
+assert(publicApp.includes('payload.requestId=submissionId'));
+assert(publicApp.includes('if(submitBtn.disabled)return'));
+assert(retryMigration.includes('pg_advisory_xact_lock'));
+assert(retryMigration.includes('Request ID already used with different details'));
+assert(retryMigration.includes('FROM PUBLIC,anon,authenticated'));
 console.log('Customer intake regression checks passed.');
