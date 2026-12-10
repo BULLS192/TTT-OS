@@ -136,7 +136,7 @@ begin
   end if;
   return jsonb_build_object('id',v_id,'intake_code',v_code);
 end;
-$function$
+$function$;
 
 REVOKE EXECUTE ON FUNCTION public.submit_customer_intake(jsonb,text,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.submit_customer_intake(jsonb,text,uuid) TO service_role;
